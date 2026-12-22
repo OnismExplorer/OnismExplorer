@@ -5,7 +5,7 @@ on:
     - cron: "23 19 * * *"   # 北京时间每天 03:23
   workflow_dispatch:
   push:
-    branches: [main, claude/funny-bohr-nk55yd]
+    branches: [main]
     paths: ["profile/**", ".github/workflows/profile.yml"]
 
 permissions:
