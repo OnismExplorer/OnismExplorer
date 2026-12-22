@@ -1,6 +1,7 @@
 {
   "_说明": "改这里的文案，再运行 python profile/build.py（或等每日自动构建）就会重新生成所有图片。",
   "login": "OnismExplorer",
+  "utc_offset": 8,
   "hero": {
     "name": "ONISM EXPLORER",
     "greeting": "HELLO, WORLD!",

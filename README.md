@@ -53,6 +53,10 @@
 
 <br><br>
 
+<picture><source media="(max-width: 640px)" srcset="assets/radar-m.svg"><img src="assets/radar.svg" width="100%" alt="塔台雷达：提交时刻热力图，绕一圈是 24 小时，由内到外是周一到周日，越亮提交越多"></picture>
+
+<br><br>
+
 <picture><source media="(max-width: 640px)" srcset="assets/passport-m.svg"><img src="assets/passport.svg" width="100%" alt="护照内页，每项技术一枚入境章：Java、Spring Boot、MySQL、Redis、Docker、Vue、Spring AI、MCP、PostgreSQL、React、TypeScript、Tailwind、NestJS、Claude Code、Next.js"></picture>
 
 <br><br>
