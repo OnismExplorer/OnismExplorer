@@ -1,0 +1,39 @@
+name: 更新主页
+
+on:
+  schedule:
+    - cron: "23 19 * * *"   # 北京时间每天 03:23
+  workflow_dispatch:
+  push:
+    branches: [main, claude/funny-bohr-nk55yd]
+    paths: ["profile/**", ".github/workflows/profile.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r profile/requirements.txt
+      - name: 拉取数据并生成 SVG
+        run: python profile/build.py --fetch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 有变化才提交
+        run: |
+          git add assets profile/data/live.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: 更新主页数据"
+          git pull --rebase
+          git push

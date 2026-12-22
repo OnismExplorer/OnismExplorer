@@ -1,0 +1,26 @@
+{
+  "_说明": "改这里的文案，再运行 python profile/build.py（或等每日自动构建）就会重新生成所有图片。",
+  "login": "OnismExplorer",
+  "hero": {
+    "name": "ONISM EXPLORER",
+    "greeting": "HELLO, WORLD!",
+    "ticker": ["从JAVA后端出发", "途经大模型与MCP", "飞往AI全栈产品", "欢迎光临我的主页"]
+  },
+  "departures": [
+    { "repo": "zhilecto",          "desc": "面向面试准备的题库与间隔复习应用", "tech": "Next.js 16 / React 19 / PostgreSQL" },
+    { "repo": "drag-builder",      "desc": "类 Figma 的可视化拖拽页面构建器",  "tech": "React 19 / NestJS 11 / PostgreSQL" },
+    { "repo": "blog-react",        "desc": "用 React 重构的个人博客前端",      "tech": "React 18 / Vite / Ant Design" },
+    { "repo": "mcp-demo",          "desc": "给大模型装上工具、知识库与搜索",   "tech": "Spring AI / MCP / PgVector" },
+    { "repo": "CarRental",         "desc": "前后端分离的汽车租赁系统",         "tech": "Vue 3 / Spring Boot" },
+    { "repo": "chatglm-sdk",       "desc": "智谱 ChatGLM 的 Java SDK",         "tech": "Java 17 / Spring Boot" },
+    { "repo": "ORMFramework",      "desc": "分十八步手写一个 MyBatis",         "tech": "Java / JDBC" },
+    { "repo": "datasource-router", "desc": "运行时切换的动态数据源路由组件",   "tech": "Spring AOP / HikariCP" }
+  ],
+  "passport": [
+    ["Java", "openjdk", "2023.10"], ["Spring Boot", "springboot", "2023.10"], ["MySQL", "mysql", "2023.10"],
+    ["Redis", "redis", "2023.10"], ["Docker", "docker", "2024.03"], ["Vue", "vuedotjs", "2024.06"],
+    ["Spring AI", "spring", "2025.03"], ["MCP", "modelcontextprotocol", "2025.03"], ["PostgreSQL", "postgresql", "2025.03"],
+    ["React", "react", "2025.06"], ["TypeScript", "typescript", "2025.06"], ["Tailwind", "tailwindcss", "2025.06"],
+    ["NestJS", "nestjs", "2026.04"], ["Claude Code", "claude", "2026.04"], ["Next.js", "nextdotjs", "2026.12"]
+  ]
+}
