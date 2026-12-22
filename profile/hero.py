@@ -11,7 +11,7 @@ CITIES = [(-0.1, 51.5), (2.3, 48.9), (13.4, 52.5), (37.6, 55.8), (116.4, 39.9), 
 SPIN = 90
 
 
-def globe(d, cx, cy, R, bottom):
+def globe(d, cx, cy, R, bottom, dot):
     d.defs += [
         f'<radialGradient id="sea" gradientUnits="userSpaceOnUse" cx="{cx+R*.45:.0f}" cy="{cy-R*.86:.0f}" r="{R*1.1:.0f}"><stop stop-color="#2b4f86"/><stop offset=".35" stop-color="#14294f"/><stop offset="1" stop-color="#070d1f"/></radialGradient>',
         f'<radialGradient id="air" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{R*1.16:.0f}"><stop offset=".855" stop-color="#8ecbff" stop-opacity=".75"/><stop offset=".875" stop-color="#5b9cf0" stop-opacity=".34"/><stop offset=".93" stop-color="#3a66c4" stop-opacity=".1"/><stop offset="1" stop-color="#3a66c4" stop-opacity="0"/></radialGradient>',
@@ -21,29 +21,27 @@ def globe(d, cx, cy, R, bottom):
     d.add(f'<g class="dawn"><ellipse cx="{sx:.0f}" cy="{sy:.0f}" rx="{R*.72:.0f}" ry="{R*.34:.0f}" fill="url(#sun)" transform="rotate(34 {sx:.0f} {sy:.0f})"/></g>')
     d.css.append(".dawn{animation:dawn 9s ease-in-out infinite alternate}@keyframes dawn{from{opacity:.72}to{opacity:1}}")
     d.add(f'<circle cx="{cx}" cy="{cy}" r="{R*1.16:.0f}" fill="url(#air)"/><circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#sea)"/>')
-    # 每个点沿纬线往返，正弦缓动正好等于球面自转的投影
+    # 同一条经线上的点，x 都正比于 sin(经度)，所以整条经线只需一个 scaleX 动画；
+    # 正弦缓动正好等于球面自转的投影。点用零长度圆头描边画，non-scaling-stroke 保证不被压扁
     g = [f'<g transform="translate({cx} {cy}) rotate(-14)">']
-    s = R * math.radians(2.05) * .23
-    d.css.append(f".s{{animation:{SPIN}s infinite}}")  # 必须写在 .r* 之前，否则简写会清掉 animation-name
-    for i, (la, lons) in enumerate(LAND.items()):
-        la = float(la)
+    ease = "animation-timing-function:cubic-bezier(.37,0,.63,1)"
+    d.css.append(f".s{{animation:me {SPIN}s infinite;fill:none;stroke:#7fb2ee;stroke-opacity:.82;stroke-linecap:round;stroke-width:{dot}px;vector-effect:non-scaling-stroke}}"
+                 f"@keyframes me{{0%{{transform:scaleX(-1);visibility:visible;{ease}}}50%{{transform:scaleX(1);visibility:visible}}50.01%,to{{transform:scaleX(-1);visibility:hidden}}}}")
+    def phase(lo):
+        lam = math.radians(lo - 20)
+        return -(((lo + 180) / 360) % 1) * SPIN, math.sin(lam), "" if math.cos(lam) > 0 else ' visibility="hidden"'
+    for lo, lats in LAND.items():
+        dl, sx0, hid = phase(float(lo))
+        pts = "".join(f"M{R*math.cos(math.radians(a)):.0f} {-R*math.sin(math.radians(a)):.0f}h.01" for a in lats)
+        g.append(f'<path class="s" d="{pts}" transform="scale({sx0:.3f} 1)" style="animation-delay:{dl:.1f}s"{hid}/>')
+    d.css.append(f".c{{animation:{SPIN}s infinite}}")     # 必须写在 .c0… 之前，否则简写会清掉 animation-name
+    for i, (lo, la) in enumerate(CITIES):
         r, y = R * math.cos(math.radians(la)), -R * math.sin(math.radians(la))
-        d.css.append(f".r{i}{{animation-name:r{i}}}@keyframes r{i}{{0%{{transform:translateX({-r:.0f}px);opacity:1;animation-timing-function:cubic-bezier(.37,0,.63,1)}}50%{{transform:translateX({r:.0f}px);opacity:1}}50.01%,to{{transform:translateX({-r:.0f}px);opacity:0}}}}")
-        for lo in lons:
-            u = ((lo + 180) / 360) % 1
-            x0 = r * math.sin(math.radians(lo - 20))
-            vis = math.cos(math.radians(lo - 20)) > 0
-            g.append(f'<g class="s r{i}" transform="translate({x0:.0f} 0)" style="animation-delay:{-u*SPIN:.1f}s"{"" if vis else " opacity=\"0\""}><use href="#dt" y="{y:.0f}"/></g>')
-    for lo, la in CITIES:
-        i = min(range(len(LAND)), key=lambda k: abs(float(list(LAND)[k]) - la))
-        la2 = float(list(LAND)[i])
-        r, y = R * math.cos(math.radians(la2)), -R * math.sin(math.radians(la2))
-        u = ((lo + 180) / 360) % 1
-        x0, vis = r * math.sin(math.radians(lo - 20)), math.cos(math.radians(lo - 20)) > 0
-        g.append(f'<g class="s r{i}" transform="translate({x0:.0f} 0)" style="animation-delay:{-u*SPIN:.1f}s"{"" if vis else " opacity=\"0\""}><use href="#ct" y="{y:.0f}"/></g>')
-    d.defs += [f'<circle id="dt" r="{s:.1f}" fill="#7fb2ee" fill-opacity=".8"/>',
-               '<radialGradient id="cg"><stop stop-color="#fff0cf"/><stop offset=".25" stop-color="#ffc56b"/><stop offset=".4" stop-color="#ff9f45" stop-opacity=".35"/><stop offset="1" stop-color="#ff9f45" stop-opacity="0"/></radialGradient>',
-               f'<circle id="ct" r="{s*4.2:.1f}" fill="url(#cg)"/>']
+        dl, sx0, hid = phase(lo)
+        d.css.append(f".c{i}{{animation-name:c{i}}}@keyframes c{i}{{0%{{transform:translateX({-r:.0f}px);visibility:visible;{ease}}}50%{{transform:translateX({r:.0f}px);visibility:visible}}50.01%,to{{transform:translateX({-r:.0f}px);visibility:hidden}}}}")
+        g.append(f'<g class="c c{i}" transform="translate({r*sx0:.0f} 0)" style="animation-delay:{dl:.1f}s"{hid}><use href="#ct" y="{y:.0f}"/></g>')
+    d.defs += ['<radialGradient id="cg"><stop stop-color="#fff0cf"/><stop offset=".25" stop-color="#ffc56b"/><stop offset=".4" stop-color="#ff9f45" stop-opacity=".35"/><stop offset="1" stop-color="#ff9f45" stop-opacity="0"/></radialGradient>',
+               f'<circle id="ct" r="{R*.034:.1f}" fill="url(#cg)"/>']
     g.append("</g>")
     d.add(*g)
     # 地平线附近罩一层大气，遮住球面边缘挤在一起的点
@@ -83,10 +81,10 @@ def big_board(d, cfg, rng, x, y, rows, cw, ch, gap, total):
                 for _ in range(k):
                     st.append((t, rng.choice(pool))); t += .11
                 st.append((t, target))
-            roll(t, p, 4 + col % 4)
+            roll(t, p, 3 + col % 3)
             home = len(st) - 1
-            roll(13 + col * .06, q, 3 + col % 3)
-            roll(18.6 + col * .05, " ", 2)
+            roll(13 + col * .06, q, 2)
+            roll(18.6 + col * .05, " ", 1)
             out.append(d.flap_loop(st, home, x0 + ci * (cw + gap) + cw / 2, y + ri * (ch + 14) + ch / 2, cw, ch, "#f6eddc", total))
     return out
 
@@ -102,12 +100,12 @@ def ticker(d, msgs, cells, x, y, cw, ch, gap, total, rng):
             t, new = k * slot - 1.6 + c * .05, msgs[k % len(msgs)][c]
             if new == st[-1][1]:
                 continue
-            st.append((t, rng.choice(pool))); st.append((t + .11, rng.choice(pool))); st.append((t + .22, new))
+            st.append((t, rng.choice(pool))); st.append((t + .11, new))
         if st[-1][1] != st[0][1]:
             st.append((total - .3, st[0][1]))
         x0 = x + c * (cw + gap) + cw / 2
         out.append(d.flap_loop(st, 0, x0, y + ch / 2, cw, ch, "#f7b462", total) if len(st) > 1 else
-                   f'<g transform="translate({n(x0)} {n(y+ch/2)})"><use href="#{d.flap_defs(st[0][1], cw, ch, "#f7b462")}t"/><use href="#{d.flap_defs(st[0][1], cw, ch, "#f7b462")}b"/></g>')
+                   f'<g transform="translate({n(x0)} {n(y+ch/2)})"><use href="#{d.flap_defs(st[0][1], cw, ch, "#f7b462")}t"/><use href="#{d.flap_defs(st[0][1], cw, ch, "#f7b462")}b"/>{d.hinge(cw)}</g>')
     return out
 
 
@@ -129,7 +127,7 @@ def build(cfg, narrow=False):
         cx, cy, R = 320, 1010, 560
     else:
         cx, cy, R = 600, 1160, 800
-    globe(d, cx, cy, R, H)
+    globe(d, cx, cy, R, H, 3.8 if narrow else 6.4)
     flights(d, cx, cy, R, narrow)
     total = 20
     name, hi = h["name"], h["greeting"]

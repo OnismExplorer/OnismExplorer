@@ -10,10 +10,10 @@ STAR = "M0-9L2.6-3 9-2.6 4.1 1.6 5.7 8 0 4.5-5.7 8-4.1 1.6-9-2.6-2.6-3Z"
 def status(pushed, now=None):
     days = ((now or datetime.now(timezone.utc)) - datetime.fromisoformat(pushed.replace("Z", "+00:00"))).days
     if days <= 45:
-        return "登机中", "Boarding", "#5fd68b", True
+        return "登机中", "#5fd68b", True
     if days <= 365:
-        return "巡航中", "En route", "#f7b462", False
-    return "已抵达", "Arrived", "#9aa3b5", False
+        return "巡航中", "#f7b462", False
+    return "已抵达", "#9aa3b5", False
 
 
 def panel(d, W, H):
@@ -37,7 +37,7 @@ def head(narrow=False):
 
 def row(i, item, info, narrow=False, now=None):
     rng = random.Random(item["repo"])
-    zh, en, col, blink = status(info["pushed_at"], now)
+    zh, col, blink = status(info["pushed_at"], now)
     date = info["pushed_at"][2:4] + "." + info["pushed_at"][5:7]
     name = item["repo"].upper()
     W, H = (640, 158) if narrow else (1200, 92)
@@ -52,6 +52,10 @@ def row(i, item, info, narrow=False, now=None):
         d.add(d.text(item["desc"], 24, 105, 23, "cjk", "#e9e4d8"), d.text(item["tech"], 24, 135, 18, "sans", "#a9adb8"))
         lx, ly = W - 112, 128
         d.add(d.text(zh, W - 24, 136, 22, "cjk", col, "end"))
+        if stars:
+            t = str(stars)
+            d.add(d.text(t, W - 24, 105, 20, "sans", "#e9e4d8", "end"),
+                  f'<path d="{STAR}" fill="#f7b462" transform="translate({n(W-24-width(t,20)-14)} 98)"/>')
     else:
         cw, ch, g = 26, 46, 2.5
         for c, x in enumerate(date):
@@ -60,11 +64,10 @@ def row(i, item, info, narrow=False, now=None):
             d.add(d.flap_once(x, 200 + c * (cw + 2.8) + cw / 2, H / 2, cw, ch, "#f6eddc", dl + .1 + c * .035, 2 + c % 3 if x != " " else 1, rng, POOL))
         d.add(d.text(item["desc"], 716, 43, 19.5, "cjk", "#e9e4d8"), d.text(item["tech"], 716, 68, 15.5, "sans", "#a9adb8"))
         lx, ly = 1072, 37
-        d.add(d.text(zh, 1088, 44, 20, "cjk", col), d.text(en, 1088, 68, 15.5, "sans", "#a9adb8"))
+        d.add(d.text(zh, 1088, 44, 20, "cjk", col))
         if stars:
             t = str(stars)
-            d.add(d.text(t, W - 24, 68, 16, "sans", "#e9e4d8", "end"),
-                  f'<path d="{STAR}" fill="#f7b462" transform="translate({n(W-24-width(t,16)-11)} 62.5) scale(.76)"/>')
+            d.add(f'<path d="{STAR}" fill="#f7b462" transform="translate(1072 62.5) scale(.76)"/>', d.text(t, 1088, 68, 16, "sans", "#e9e4d8"))
     cls = ' class="bl"' if blink else ""
     d.add(f'<circle{cls} cx="{lx}" cy="{ly}" r="5.5" fill="{col}"/>')
     if blink:

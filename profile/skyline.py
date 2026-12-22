@@ -46,6 +46,10 @@ def build(live, narrow=False):
     d.css.append("@keyframes tw{from{opacity:.2}to{opacity:.9}}")
     mx, my = (548, 178) if narrow else (1010, 150)
     d.add(f'<circle cx="{mx}" cy="{my}" r="92" fill="url(#mo)"/><circle cx="{mx}" cy="{my}" r="24" fill="#fff3d8"/>')
+    # 远山
+    for k, (base, amp, col) in enumerate(((96, 34, "#3a2f5e"), (58, 26, "#241f49"))):
+        pts = [f"{x} {hz-base-amp*(math.sin(x*.009+k*2)+.55*math.sin(x*.023+k)+.25*math.sin(x*.061+k*4)):.0f}" for x in range(0, W + 20, 20)]
+        d.add(f'<path d="M0 {hz}L{"L".join(pts)}V{hz}Z" fill="{col}"/>')
     # 城市
     m = max(c for w in weeks for _, _, c in w) or 1
     cw = (W - (56 if narrow else 96)) / (len(weeks) + 1.9)
@@ -69,6 +73,9 @@ def build(live, narrow=False):
             g = (f'<path d="M{n(x)} {n(y)}v{n(-hh)}h{n(bw)}v{n(hh)}z" fill="{FRONT[l]}"/>'
                  f'<path d="M{n(x+bw)} {n(y)}v{n(-hh)}l{n(sx)} {n(-sy)}v{n(hh)}z" fill="{SIDE[l]}"/>'
                  f'<path d="M{n(x)} {n(y-hh)}l{n(sx)} {n(-sy)}h{n(bw)}l{n(-sx)} {n(sy)}z" fill="{TOP[l]}"/>')
+            if c == 0 and rng.random() < .42:      # 空地上只有街灯，不算楼
+                lamp = f' class="w{rng.randrange(3)}"' if rng.random() < .2 else ""
+                g += f'<circle{lamp} cx="{n(x+bw*rng.uniform(.3,.95))}" cy="{n(y-4)}" r="1.35" fill="#ffc774" opacity=".8"/>'
             if hh > 16:
                 win, tw_ = [], []
                 cols = 3

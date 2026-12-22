@@ -136,7 +136,12 @@ class Doc:
             self.css.append(f".fa{{animation:fa {d/2:.3f}s ease-in both}}.la{{animation:la {d/2:.3f}s ease-out both}}"
                             "@keyframes fa{from{transform:scaleY(1);opacity:1}98%{opacity:1}to{transform:scaleY(0);opacity:0}}"
                             "@keyframes la{from{transform:scaleY(0);opacity:0}2%,to{opacity:1}to{transform:scaleY(1)}}")
-        return "".join(o) + "</g>"
+        return "".join(o) + self.hinge(w) + "</g>"
+
+    @staticmethod
+    def hinge(w):
+        """铰链处的黑缝，同时盖住多层字牌抗锯齿叠出来的杂色"""
+        return f'<path d="M{n(-w/2)} 0h{n(w)}" stroke="#0d0e12" stroke-width="{n(max(2.6, w*.045))}"/>'
 
     def flap_loop(self, states, home, cx, cy, w, h, ink, total, d=.1):
         """无限循环的字牌。states=[(时刻, 字)]，首尾应为同一个字，这样循环处看不出接缝"""
@@ -162,7 +167,7 @@ class Doc:
             o.append(f'<use href="#{ids[j]}b" class="lp{total}"{s} style="animation-name:{k}"/>')
         if not any(c.startswith(f".lp{total}{{") for c in self.css):
             self.css.append(f".lp{total}{{animation:{total}s linear infinite both}}")
-        return "".join(o) + "</g>"
+        return "".join(o) + self.hinge(w) + "</g>"
 
     def render(self):
         css = "".join(self.css) + "@media(prefers-reduced-motion:reduce){*{animation:none!important}.mo{display:none}}"
