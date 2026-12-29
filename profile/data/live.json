@@ -1,7 +1,7 @@
 {
  "repos": {
   "CarRental": {
-   "stars": 12,
+   "stars": 13,
    "pushed_at": "2024-06-30T16:39:48Z"
   },
   "ORMFramework": {
@@ -1493,6 +1493,14 @@
    },
    {
     "date": "2026-12-27",
+    "count": 0
+   },
+   {
+    "date": "2026-12-28",
+    "count": 5
+   },
+   {
+    "date": "2026-12-29",
     "count": 0
    }
   ]
